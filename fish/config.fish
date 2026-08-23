@@ -11,18 +11,12 @@ end
 fish_add_path $HOME/.krew/bin
 
 # android sdk
-set --export JAVA_HOME /usr/lib/jvm/java-11-openjdk-amd64
+set --export JAVA_HOME /usr/lib/jvm/java-17-openjdk-amd64
+fish_add_path $JAVA_HOME/bin
 set --export ANDROID_HOME $HOME/android-sdk
-fish_add_path $ANDROID_HOME/emulator
-fish_add_path $ANDROID_HOME/tools
-fish_add_path $ANDROID_HOME/tools/bin
-fish_add_path $ANDROID_HOME/cmdline-tools
-fish_add_path $ANDROID_HOME/cmdline-tools/bin
+set --export ADB_SERVER_SOCKET "tcp:127.0.0.1:5037"
+fish_add_path $ANDROID_HOME/cmdline-tools/latest/bin
 fish_add_path $ANDROID_HOME/platform-tools
-
-# pnpm
-set -gx PNPM_HOME "$HOME/.local/share/pnpm"
-set -gx PATH "$PNPM_HOME" $PATH
 
 # go
 fish_add_path /usr/local/go/bin
@@ -32,3 +26,10 @@ abbr -a -- cat batcat
 abbr -a -- find fdfind
 abbr -a -- ls eza
 abbr -a -- vim nvim
+
+# pnpm
+set -gx PNPM_HOME "$HOME/.local/share/pnpm"
+if not string match -q -- $PNPM_HOME $PATH
+  set -gx PATH "$PNPM_HOME" $PATH
+end
+# pnpm end
