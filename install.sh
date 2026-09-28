@@ -103,7 +103,8 @@ printf 'fish_add_path "$HOME/.local/share/fnm"\nfnm env --use-on-cd --shell fish
 # php
 echo "Installing php${PHP_VERSION}..."
 sudo add-apt-repository -y --update ppa:ondrej/php
-sudo apt-get install -y php${PHP_VERSION} php${PHP_VERSION}-dev php${PHP_VERSION}-curl php${PHP_VERSION}-gd php${PHP_VERSION}-mbstring php${PHP_VERSION}-xml php${PHP_VERSION}-zip
+# cli only (no fpm/cgi/apache locally)
+sudo apt-get install -y php${PHP_VERSION}-cli php${PHP_VERSION}-dev php${PHP_VERSION}-curl php${PHP_VERSION}-gd php${PHP_VERSION}-mbstring php${PHP_VERSION}-xml php${PHP_VERSION}-zip
 
 # composer
 echo "Installing composer..."
