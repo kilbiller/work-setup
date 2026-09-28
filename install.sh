@@ -39,6 +39,8 @@ curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fi
 cp "$TMPDIR"/fish/fish_plugins "$HOME/.config/fish/fish_plugins"
 mkdir -p "$HOME/.config/fish/functions"
 cp "$TMPDIR"/fish/functions/fish_user_key_bindings.fish "$HOME/.config/fish/functions/fish_user_key_bindings.fish"
+mkdir -p "$HOME/.config/fish/conf.d"
+cp "$TMPDIR"/fish/conf.d/ssh-add.fish "$HOME/.config/fish/conf.d/ssh-add.fish"
 
 # Change default shell
 sudo chsh "$USER" -s "$(which fish)"
