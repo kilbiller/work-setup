@@ -5,6 +5,11 @@ if status is-interactive
     if not functions -q fisher; and test -e "$HOME/.config/fish/fish_plugins"
         curl -sL git.io/fisher | source && fisher update
     end
+
+    # Load ssh keys (prompts for passphrase), so later ssh connections
+    # don't prompt. Skipped when keys are already loaded. The
+    # fish-ssh-agent plugin (conf.d) already started the agent before this runs.
+    ssh-add -l > /dev/null 2>&1; or ssh-add
 end
 
 # kubernetes
@@ -33,10 +38,3 @@ if not string match -q -- $PNPM_HOME $PATH
   set -gx PATH "$PNPM_HOME" $PATH
 end
 # pnpm end
-
-# Load ssh keys at shell start (prompts for passphrase), so later ssh
-# connections don't prompt. Skipped when keys are already loaded. The
-# fish-ssh-agent plugin (conf.d) already started the agent before this runs.
-if status is-interactive
-    ssh-add -l > /dev/null 2>&1; or ssh-add
-end
