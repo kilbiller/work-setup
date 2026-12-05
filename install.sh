@@ -40,6 +40,12 @@ cp "$TMPDIR"/fish/fish_plugins "$HOME/.config/fish/fish_plugins"
 mkdir -p "$HOME/.config/fish/functions"
 cp "$TMPDIR"/fish/functions/fish_user_key_bindings.fish "$HOME/.config/fish/functions/fish_user_key_bindings.fish"
 
+# tmux
+sudo apt-get install -y tmux git
+cp "$TMPDIR"/tmux/tmux.conf "$HOME/.tmux.conf"
+test -d "$HOME/.tmux/plugins/tpm" || git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+tmux new-session -d -s tpm-install && "$HOME/.tmux/plugins/tpm/bin/install_plugins" && tmux kill-session -t tpm-install
+
 # Change default shell
 sudo chsh "$USER" -s "$(which fish)"
 
