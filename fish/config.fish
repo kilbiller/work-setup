@@ -10,7 +10,7 @@ if status is-interactive
 
     # Install fisher if missing
     if not functions -q fisher
-        curl -sL git.io/fisher | source
+        curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
     end
     # update plugins at most once per day
     test -z (find ~/.cache/fisher_last_update -mmin -1440 2>/dev/null); and fisher update; and touch ~/.cache/fisher_last_update

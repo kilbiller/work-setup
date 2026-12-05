@@ -1,18 +1,34 @@
 # Work setup
 
-Setup linux machine for dev
+Set up an Ubuntu machine (or WSL) for dev.
 
 ## Install
 
 ```bash
-sh -c "$(curl -sL https://git.io/worksetup)"
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/kilbiller/work-setup/master/install.sh)"
 ```
 
 ## Dev
 
+Run from the repo root to install your local checkout instead of `master`:
+
 ```bash
-DEV=true sh -c "$(cat install.sh)"
+DEV=true sh install.sh
 ```
+
+## What's included
+
+| Folder | Installed by `install.sh` | Notes |
+| --- | --- | --- |
+| `fish/` | yes | config, fisher plugins, key bindings; fish becomes the default shell |
+| `tmux/` | yes | config + tpm plugins; fish starts tmux automatically |
+| `neovim/` | yes | `init.vim` with vim-plug |
+| `ssh/` | yes | overwrites `~/.ssh/config` |
+| `fonts/` | yes | Hack, into `~/.local/share/fonts` |
+| `wezterm/` | no | run `sh wezterm/install.sh` (Windows, WSL or Ubuntu) |
+| `alacritty/` | no | config only; copy to `%APPDATA%\alacritty\` on Windows or `~/.config/alacritty/` on Linux |
+
+Also installs git, bat, eza, fd, node (via fnm), php, composer and ansible, plus VS Code outside WSL.
 
 ## GPG
 

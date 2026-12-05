@@ -5,16 +5,15 @@ DOWNLOAD_URL="https://github.com/kilbiller/work-setup/archive/master.tar.gz"
 NODEJS_VERSION=22
 PHP_VERSION=8.3
 
-# Create temp directory
-test -z "$TMPDIR" && TMPDIR="$(mktemp -d)"
+# Create our own temp directory, removed on exit (even on failure)
+WORKDIR="$(mktemp -d)"
+trap 'rm -rf "$WORKDIR"' EXIT
 
 # Download repo
 if [ -z "$DEV" ]; then
-  curl -sL $DOWNLOAD_URL -o /tmp/work-setup.tar.gz
-  tar -xf /tmp/work-setup.tar.gz --strip-components=1 -C "$TMPDIR"
-  rm -f /tmp/work-setup.tar.gz
+  curl -fsSL "$DOWNLOAD_URL" | tar -xz --strip-components=1 -C "$WORKDIR"
 else
-  cp -r . "$TMPDIR"
+  cp -r . "$WORKDIR"
 fi
 
 # Use sudo without filling password everytime
@@ -22,27 +21,26 @@ echo "$USER ALL=(ALL) NOPASSWD: ALL" | (sudo su -c 'EDITOR="tee" visudo -f /etc/
 
 # Install fonts
 sudo apt-get install -y fontconfig
-mkdir -p "$HOME"/.fonts
-cp -r "$TMPDIR"/fonts "$HOME"/.fonts
+mkdir -p "$HOME/.local/share/fonts"
+cp -r "$WORKDIR"/fonts/. "$HOME/.local/share/fonts/"
 fc-cache -v
 
 # ssh
 mkdir -p "$HOME/.ssh"
-cp "$TMPDIR"/ssh/config "$HOME/.ssh/config"
+cp "$WORKDIR"/ssh/config "$HOME/.ssh/config"
 
 # Install fish
 sudo add-apt-repository -y --update ppa:fish-shell/release-4
 sudo apt install -y curl fish
 mkdir -p "$HOME/.config/fish"
-cp "$TMPDIR"/fish/config.fish "$HOME/.config/fish/config.fish"
-curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher
-cp "$TMPDIR"/fish/fish_plugins "$HOME/.config/fish/fish_plugins"
+cp "$WORKDIR"/fish/config.fish "$HOME/.config/fish/config.fish"
+cp "$WORKDIR"/fish/fish_plugins "$HOME/.config/fish/fish_plugins"
 mkdir -p "$HOME/.config/fish/functions"
-cp "$TMPDIR"/fish/functions/fish_user_key_bindings.fish "$HOME/.config/fish/functions/fish_user_key_bindings.fish"
+cp "$WORKDIR"/fish/functions/fish_user_key_bindings.fish "$HOME/.config/fish/functions/fish_user_key_bindings.fish"
 
 # tmux
 sudo apt-get install -y tmux git
-cp "$TMPDIR"/tmux/tmux.conf "$HOME/.tmux.conf"
+cp "$WORKDIR"/tmux/tmux.conf "$HOME/.tmux.conf"
 test -d "$HOME/.tmux/plugins/tpm" || git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
 tmux new-session -d -s tpm-install && "$HOME/.tmux/plugins/tpm/bin/install_plugins" && tmux kill-session -t tpm-install
 
@@ -50,14 +48,14 @@ tmux new-session -d -s tpm-install && "$HOME/.tmux/plugins/tpm/bin/install_plugi
 sudo chsh "$USER" -s "$(which fish)"
 
 # Neovim
-curl -LO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
-sudo rm -rf /opt/nvim
-sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
+curl -fsSL https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz -o "$WORKDIR"/nvim.tar.gz
+sudo rm -rf /opt/nvim /opt/nvim-linux-x86_64
+sudo tar -C /opt -xzf "$WORKDIR"/nvim.tar.gz
 sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
 sh -c 'curl -fLo "${XDG_DATA_HOME:-$HOME/.local/share}"/nvim/site/autoload/plug.vim --create-dirs \
        https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
 mkdir -p "$HOME/.config/nvim"
-cp "$TMPDIR"/neovim/init.vim "$HOME/.config/nvim/init.vim"
+cp "$WORKDIR"/neovim/init.vim "$HOME/.config/nvim/init.vim"
 nvim --headless +PlugInstall +qall
 
 # git
@@ -91,8 +89,8 @@ sudo apt install -y fd-find
 
 # vscode
 if ! grep -q microsoft /proc/version; then # Not in wsl
-  curl https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor >"$TMPDIR"/microsoft.gpg
-  sudo install -o root -g root -m 644 "$TMPDIR"/microsoft.gpg /etc/apt/trusted.gpg.d/
+  curl https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor >"$WORKDIR"/microsoft.gpg
+  sudo install -o root -g root -m 644 "$WORKDIR"/microsoft.gpg /etc/apt/trusted.gpg.d/
   sudo sh -c 'echo "deb [arch=amd64] https://packages.microsoft.com/repos/vscode stable main" > /etc/apt/sources.list.d/vscode.list'
   sudo apt-get update
   sudo apt-get install -y code
@@ -114,13 +112,10 @@ sudo apt-get install -y php${PHP_VERSION}-cli php${PHP_VERSION}-dev php${PHP_VER
 
 # composer
 echo "Installing composer..."
-php -r "copy('https://getcomposer.org/installer', '$TMPDIR/composer-setup.php');"
-sudo php "$TMPDIR"/composer-setup.php --install-dir=/usr/local/bin --filename=composer
+php -r "copy('https://getcomposer.org/installer', '$WORKDIR/composer-setup.php');"
+sudo php "$WORKDIR"/composer-setup.php --install-dir=/usr/local/bin --filename=composer
 
 # ansible
 echo "Installing ansible..."
 sudo apt-add-repository --yes --update ppa:ansible/ansible
 sudo apt install -y ansible
-
-# Cleanup
-rm -rf "$TMPDIR"
