@@ -25,9 +25,16 @@ mkdir -p "$HOME/.local/share/fonts"
 cp -r "$WORKDIR"/fonts/. "$HOME/.local/share/fonts/"
 fc-cache -v
 
-# ssh
-mkdir -p "$HOME/.ssh"
+# ssh: the tracked config only has global options and includes ~/.ssh/config.d/*,
+# where host entries live (machine-local, kept out of the repo)
+mkdir -p "$HOME/.ssh/config.d"
+chmod 700 "$HOME/.ssh" "$HOME/.ssh/config.d"
+if [ -f "$HOME/.ssh/config" ] && ! grep -q '^Include config.d/' "$HOME/.ssh/config"; then
+  # keep an existing config's hosts instead of overwriting them
+  mv "$HOME/.ssh/config" "$HOME/.ssh/config.d/migrated-$(date +%Y%m%d%H%M%S)"
+fi
 cp "$WORKDIR"/ssh/config "$HOME/.ssh/config"
+chmod 600 "$HOME/.ssh/config"
 
 # Install fish
 sudo add-apt-repository -y --update ppa:fish-shell/release-4

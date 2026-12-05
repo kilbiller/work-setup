@@ -23,7 +23,7 @@ DEV=true sh install.sh
 | `fish/` | yes | config, fisher plugins, key bindings; fish becomes the default shell |
 | `tmux/` | yes | config + tpm plugins; fish starts tmux automatically |
 | `neovim/` | yes | `init.vim` with vim-plug |
-| `ssh/` | yes | overwrites `~/.ssh/config` |
+| `ssh/` | yes | global options only; put hosts in `~/.ssh/config.d/` (an existing `~/.ssh/config` is moved there) |
 | `fonts/` | yes | Hack, into `~/.local/share/fonts` |
 | `wezterm/` | no | run `sh wezterm/install.sh` (Windows, WSL or Ubuntu) |
 | `alacritty/` | no | config only; copy to `%APPDATA%\alacritty\` on Windows or `~/.config/alacritty/` on Linux |
