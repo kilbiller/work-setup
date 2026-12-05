@@ -1,0 +1,37 @@
+[general]
+import = [
+    "nord.toml"
+]
+
+[terminal.shell]
+program = "wsl.exe"
+args = ["~"]
+
+[font]
+size = 14.0
+
+[font.normal]
+family = "Hack"
+style = "Regular"
+
+[font.bold]
+family = "Hack"
+style = "Bold"
+
+[font.italic]
+family = "Hack"
+style = "Italic"
+
+[font.bold_italic]
+family = "Hack"
+style = "Bold Italic"
+
+[window]
+# Set the initial size in columns (width) and lines (height)
+dimensions = { columns = 120, lines = 30 }
+# Set the initial screen coordinates (X and Y in pixels from top-left)
+position = { x = 280, y = 280 }
+
+[window.padding]
+x = 8
+y = 8
