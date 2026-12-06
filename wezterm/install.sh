@@ -5,9 +5,11 @@ cd "$(dirname "$0")" || exit
 is_wsl() { grep -qi microsoft /proc/version 2>/dev/null; }
 
 copy_win_config() {
-  # Windows stores its config in ~/.wezterm.lua
-  win_home="/mnt/c/Users/${USER}"
-  if [ -d "$win_home" ]; then
+  # Windows stores its config in ~/.wezterm.lua. Ask Windows for its home dir:
+  # the Windows user name can differ from the WSL one. cmd.exe runs from /mnt/c,
+  # as it refuses a WSL (UNC) working dir
+  win_home="$(wslpath "$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')" 2>/dev/null || true)"
+  if [ -n "$win_home" ] && [ -d "$win_home" ]; then
     cp wezterm.lua "$win_home/.wezterm.lua"
     echo "Copied wezterm.lua -> $win_home/.wezterm.lua"
   else
@@ -29,7 +31,7 @@ Linux*)
   if is_wsl; then
     # wezterm runs on the Windows host, not in WSL — install via WSL interop
     if command -v cmd.exe >/dev/null 2>&1; then
-      cmd.exe /c "winget install --id wez.wezterm --silent" || echo "WezTerm seems already installed"
+      (cd /mnt/c && cmd.exe /c "winget install --id wez.wezterm --silent") || echo "WezTerm seems already installed"
     else
       echo "WSL interop not available — install WezTerm on the Windows host: https://wezterm.org/"
     fi
