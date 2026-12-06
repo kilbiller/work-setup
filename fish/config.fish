@@ -25,7 +25,10 @@ end
 set --export JAVA_HOME /usr/lib/jvm/java-17-openjdk-amd64
 fish_add_path $JAVA_HOME/bin
 set --export ANDROID_HOME $HOME/android-sdk
-set --export ADB_SERVER_SOCKET "tcp:127.0.0.1:5037"
+# WSL: use the adb server running on the Windows host
+if string match -qi '*microsoft*' (uname -r)
+    set --export ADB_SERVER_SOCKET "tcp:127.0.0.1:5037"
+end
 fish_add_path $ANDROID_HOME/cmdline-tools/latest/bin
 fish_add_path $ANDROID_HOME/platform-tools
 

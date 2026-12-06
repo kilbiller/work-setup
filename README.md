@@ -1,6 +1,6 @@
 # Work setup
 
-Set up an Ubuntu machine (or WSL) for dev.
+Set up an Ubuntu machine, or Windows + WSL2, for dev. On WSL the terminal and fonts are installed on the Windows side (`windows/install.sh`); on plain Ubuntu, `linux/install.sh` installs them with VS Code.
 
 ## Install
 
@@ -24,8 +24,8 @@ DEV=true sh install.sh
 | `tmux/` | yes | config + tpm plugins; fish starts tmux automatically |
 | `neovim/` | yes | `init.vim` with vim-plug |
 | `ssh/` | yes | global options only; put hosts in `~/.ssh/config.d/` (an existing `~/.ssh/config` is moved there) |
-| `fonts/` | yes | Hack, into `~/.local/share/fonts` |
+| `fonts/` | yes | Hack: into `~/.local/share/fonts` on Ubuntu, into Windows (per user) on WSL |
 | `wezterm/` | no | run `sh wezterm/install.sh` (Windows, WSL or Ubuntu) |
-| `alacritty/` | no | config only; copy to `%APPDATA%\alacritty\` on Windows or `~/.config/alacritty/` on Linux |
+| `alacritty/` | yes | installs Alacritty, its config and the nord theme: on Ubuntu from its PPA (`aslatter/ppa`), on WSL on the Windows host with winget, opening WSL |
 
-Also installs git, gh, git-recent (with fzf), bat, eza, fd, ripgrep, jq, node (via fnm), pnpm, php, composer and ansible, plus VS Code outside WSL. `bat` and `fd` are symlinked to Ubuntu's `batcat` and `fdfind`.
+Also installs git, gh, git-recent (with fzf), bat, eza, fd, ripgrep, jq, node (via fnm), pnpm, php, composer and ansible, plus VS Code on plain Ubuntu. `bat` and `fd` are symlinked to Ubuntu's `batcat` and `fdfind`.

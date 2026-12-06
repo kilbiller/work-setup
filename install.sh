@@ -19,12 +19,6 @@ fi
 # Use sudo without filling password everytime
 echo "$USER ALL=(ALL) NOPASSWD: ALL" | (sudo su -c 'EDITOR="tee" visudo -f /etc/sudoers.d/auto_sudo')
 
-# Install fonts
-sudo apt-get install -y fontconfig
-mkdir -p "$HOME/.local/share/fonts"
-cp -r "$WORKDIR"/fonts/. "$HOME/.local/share/fonts/"
-fc-cache -v
-
 # ssh: the tracked config only has global options and includes ~/.ssh/config.d/*,
 # where host entries live (machine-local, kept out of the repo)
 mkdir -p "$HOME/.ssh/config.d"
@@ -114,15 +108,6 @@ sudo apt install -y eza
 sudo apt install -y fd-find
 sudo ln -sf /usr/bin/fdfind /usr/local/bin/fd
 
-# vscode
-if ! grep -q microsoft /proc/version; then # Not in wsl
-  curl https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor >"$WORKDIR"/microsoft.gpg
-  sudo install -o root -g root -m 644 "$WORKDIR"/microsoft.gpg /etc/apt/trusted.gpg.d/
-  sudo sh -c 'echo "deb [arch=amd64] https://packages.microsoft.com/repos/vscode stable main" > /etc/apt/sources.list.d/vscode.list'
-  sudo apt-get update
-  sudo apt-get install -y code
-fi
-
 # nodejs
 echo "Installing node-${NODEJS_VERSION}..."
 sudo apt-get install -y curl unzip
@@ -153,3 +138,10 @@ sudo php "$WORKDIR"/composer-setup.php --install-dir=/usr/local/bin --filename=c
 echo "Installing ansible..."
 sudo apt-add-repository --yes --update ppa:ansible/ansible
 sudo apt install -y ansible
+
+# Desktop side: on WSL the terminal and fonts live on the Windows host
+if grep -qi microsoft /proc/version; then
+  sh "$WORKDIR"/windows/install.sh "$WORKDIR"
+else
+  sh "$WORKDIR"/linux/install.sh "$WORKDIR"
+fi
