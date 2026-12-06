@@ -21,9 +21,6 @@ if status is-interactive
     ssh-add -l > /dev/null 2>&1; or ssh-add
 end
 
-# kubernetes
-fish_add_path $HOME/.krew/bin
-
 # android sdk
 set --export JAVA_HOME /usr/lib/jvm/java-17-openjdk-amd64
 fish_add_path $JAVA_HOME/bin
