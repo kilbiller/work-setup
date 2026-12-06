@@ -57,7 +57,14 @@ sh -c 'curl -fLo "${XDG_DATA_HOME:-$HOME/.local/share}"/nvim/site/autoload/plug.
        https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
 mkdir -p "$HOME/.config/nvim"
 cp "$WORKDIR"/neovim/init.vim "$HOME/.config/nvim/init.vim"
-nvim --headless +PlugUpdate +qall
+# PlugClean! drops plugins no longer in init.vim, or on another branch than it asks for
+nvim --headless +'PlugClean!' +PlugUpdate +qall
+# treesitter parsers are compiled locally: needs a C compiler and the tree-sitter CLI
+# (the official binary: Ubuntu's package is too old)
+sudo apt-get install -y build-essential
+curl -fsSL https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-x64.gz | gunzip >"$WORKDIR"/tree-sitter
+sudo install -m 755 "$WORKDIR"/tree-sitter /usr/local/bin/tree-sitter
+nvim --headless -c "lua require('nvim-treesitter').install(vim.g.ts_parsers):wait(300000)" +qall
 
 # git
 sudo apt-get install -y git

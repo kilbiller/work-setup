@@ -11,8 +11,7 @@ set tabstop=4               " number of columns occupied by a tab character
 
 call plug#begin('~/.config/nvim/plugged')
 
-" pinned: the default 'main' branch dropped nvim-treesitter.configs used below
-Plug 'nvim-treesitter/nvim-treesitter', {'branch': 'master', 'do': ':TSUpdate'}
+Plug 'nvim-treesitter/nvim-treesitter', {'branch': 'main', 'do': ':TSUpdate'}
 Plug 'arcticicestudio/nord-vim'
 
 call plug#end()
@@ -20,16 +19,13 @@ call plug#end()
 colorscheme nord
 
 lua << EOF
-require'nvim-treesitter.configs'.setup {
-  -- A list of parser names, or "all"
-  ensure_installed = { "typescript", "php", "json", "html", "fish", "dockerfile", "css" },
+-- Parsers to use. install.sh installs them (needs the tree-sitter CLI and a C compiler);
+-- by hand: :TSInstall <name>
+vim.g.ts_parsers = { "typescript", "php", "json", "html", "fish", "dockerfile", "css" }
 
-  -- Install parsers synchronously (only applied to `ensure_installed`)
-  sync_install = false,
-
-
-  highlight = {
-    enable = true,
-  },
-}
+-- Neovim does the highlighting: start it for those filetypes (no error if a parser is missing)
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = vim.g.ts_parsers,
+  callback = function() pcall(vim.treesitter.start) end,
+})
 EOF
