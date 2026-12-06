@@ -110,10 +110,14 @@ curl -fsSL https://fnm.vercel.app/install | bash -s -- --skip-shell
 mkdir -p "$HOME/.config/fish/conf.d"
 printf 'fish_add_path "$HOME/.local/share/fnm"\nfnm env --use-on-cd --shell fish | source' > "$HOME/.config/fish/conf.d/fnm.fish"
 "$HOME/.local/share/fnm/fnm" install ${NODEJS_VERSION}
+"$HOME/.local/share/fnm/fnm" default ${NODEJS_VERSION}
 
 # php
 echo "Installing php${PHP_VERSION}..."
-sudo add-apt-repository -y --update ppa:ondrej/php
+curl -fsSL https://packages.sury.org/debsuryorg-archive-keyring.deb -o "$WORKDIR"/debsuryorg-archive-keyring.deb
+sudo dpkg -i "$WORKDIR"/debsuryorg-archive-keyring.deb
+echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" | sudo tee /etc/apt/sources.list.d/sury-php.list
+sudo apt-get update
 # cli only (no fpm/cgi/apache locally)
 sudo apt-get install -y php${PHP_VERSION}-cli php${PHP_VERSION}-dev php${PHP_VERSION}-curl php${PHP_VERSION}-gd php${PHP_VERSION}-mbstring php${PHP_VERSION}-xml php${PHP_VERSION}-zip
 
