@@ -79,9 +79,28 @@ if test -z "$(git config --global --get user.email)"; then
   git config --global user.name "$git_name"
 fi
 git config --global core.editor nvim
+git config --global push.autoSetupRemote true
+git config --global rerere.enabled true
 
-# bat
+# gh (github cli), also used as git's credential helper for github
+sudo mkdir -p -m 755 /etc/apt/keyrings
+curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null
+sudo chmod 644 /etc/apt/keyrings/githubcli-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list
+sudo apt-get update
+sudo apt-get install -y gh
+
+# git recent (browse recent branches, needs fzf)
+sudo apt-get install -y fzf
+sudo curl -fsSL https://raw.githubusercontent.com/paulirish/git-recent/master/git-recent -o /usr/local/bin/git-recent
+sudo chmod 755 /usr/local/bin/git-recent
+
+# bat (ubuntu names it batcat)
 sudo apt-get install -y bat
+sudo ln -sf /usr/bin/batcat /usr/local/bin/bat
+
+# ripgrep, jq
+sudo apt-get install -y ripgrep jq
 
 # eza
 sudo mkdir -p /etc/apt/keyrings
@@ -91,8 +110,9 @@ sudo chmod 644 /etc/apt/keyrings/gierens.gpg /etc/apt/sources.list.d/gierens.lis
 sudo apt update
 sudo apt install -y eza
 
-# fd
+# fd (ubuntu names it fdfind)
 sudo apt install -y fd-find
+sudo ln -sf /usr/bin/fdfind /usr/local/bin/fd
 
 # vscode
 if ! grep -q microsoft /proc/version; then # Not in wsl
@@ -111,6 +131,9 @@ mkdir -p "$HOME/.config/fish/conf.d"
 printf 'fish_add_path "$HOME/.local/share/fnm"\nfnm env --use-on-cd --shell fish | source' > "$HOME/.config/fish/conf.d/fnm.fish"
 "$HOME/.local/share/fnm/fnm" install ${NODEJS_VERSION}
 "$HOME/.local/share/fnm/fnm" default ${NODEJS_VERSION}
+
+# pnpm (standalone, in ~/.local/share/pnpm; config.fish already puts it on PATH)
+curl -fsSL https://get.pnpm.io/install.sh | PNPM_NO_MODIFY_PATH=1 sh -
 
 # php
 echo "Installing php${PHP_VERSION}..."

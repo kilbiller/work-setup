@@ -28,4 +28,4 @@ DEV=true sh install.sh
 | `wezterm/` | no | run `sh wezterm/install.sh` (Windows, WSL or Ubuntu) |
 | `alacritty/` | no | config only; copy to `%APPDATA%\alacritty\` on Windows or `~/.config/alacritty/` on Linux |
 
-Also installs git, bat, eza, fd, node (via fnm), php, composer and ansible, plus VS Code outside WSL.
+Also installs git, gh, git-recent (with fzf), bat, eza, fd, ripgrep, jq, node (via fnm), pnpm, php, composer and ansible, plus VS Code outside WSL. `bat` and `fd` are symlinked to Ubuntu's `batcat` and `fdfind`.
