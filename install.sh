@@ -2,7 +2,7 @@
 set -e
 
 DOWNLOAD_URL="https://github.com/kilbiller/work-setup/archive/master.tar.gz"
-NODEJS_VERSION=22
+NODEJS_VERSION=24
 PHP_VERSION=8.3
 
 # Create our own temp directory, removed on exit (even on failure)
