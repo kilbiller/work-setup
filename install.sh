@@ -63,7 +63,7 @@ sh -c 'curl -fLo "${XDG_DATA_HOME:-$HOME/.local/share}"/nvim/site/autoload/plug.
        https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
 mkdir -p "$HOME/.config/nvim"
 cp "$WORKDIR"/neovim/init.vim "$HOME/.config/nvim/init.vim"
-nvim --headless +PlugInstall +qall
+nvim --headless +PlugUpdate +qall
 
 # git
 sudo apt-get install -y git

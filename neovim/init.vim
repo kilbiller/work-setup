@@ -11,7 +11,6 @@ set tabstop=4               " number of columns occupied by a tab character
 
 call plug#begin('~/.config/nvim/plugged')
 
-Plug 'neovim/nvim-lspconfig'
 " pinned: the default 'main' branch dropped nvim-treesitter.configs used below
 Plug 'nvim-treesitter/nvim-treesitter', {'branch': 'master', 'do': ':TSUpdate'}
 Plug 'arcticicestudio/nord-vim'
